@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 test('an owner can quick add an item with only a photo', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $image = UploadedFile::fake()->image('grinder.jpg', 1200, 1200);
@@ -30,11 +30,11 @@ test('an owner can quick add an item with only a photo', function () {
         ->and($item->name)->toBeNull()
         ->and($item->rating)->toBeNull();
 
-    Storage::disk('public')->assertExists($item->image_path);
+    Storage::disk('s3')->assertExists($item->image_path);
 });
 
 test('an item photo is required', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
 
@@ -49,7 +49,7 @@ test('an item photo is required', function () {
 });
 
 test('optional item details can be saved', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
 
@@ -75,7 +75,7 @@ test('optional item details can be saved', function () {
 });
 
 test('an item link must use HTTP or HTTPS', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
 
@@ -89,7 +89,7 @@ test('an item link must use HTTP or HTTPS', function () {
 });
 
 test('an owner can create items back to back', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $tag = Tag::factory()->for($user)->create();
@@ -127,7 +127,7 @@ test('an owner can create items back to back', function () {
 });
 
 test('collection items use the compact uncropped mobile card layout without fallback names', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     CollectionItem::factory()->for($collection)->create([
@@ -145,7 +145,7 @@ test('collection items use the compact uncropped mobile card layout without fall
 });
 
 test('ratings must use half-star increments', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
 

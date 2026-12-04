@@ -32,7 +32,7 @@ class MoveCollectionItem
                 return $wishlistItem;
             });
         } catch (\Throwable $exception) {
-            Storage::disk('public')->move($destinationImagePath, $item->image_path);
+            Storage::disk('s3')->move($destinationImagePath, $item->image_path);
 
             throw $exception;
         }
@@ -62,7 +62,7 @@ class MoveCollectionItem
                 return $collectionItem;
             });
         } catch (\Throwable $exception) {
-            Storage::disk('public')->move($destinationImagePath, $sourceImagePath);
+            Storage::disk('s3')->move($destinationImagePath, $sourceImagePath);
 
             throw $exception;
         }
@@ -87,7 +87,7 @@ class MoveCollectionItem
         $extension = pathinfo($sourcePath, PATHINFO_EXTENSION);
         $destinationPath = $directory.'/'.Str::uuid().($extension !== '' ? ".{$extension}" : '');
 
-        if (! Storage::disk('public')->move($sourcePath, $destinationPath)) {
+        if (! Storage::disk('s3')->move($sourcePath, $destinationPath)) {
             throw new \RuntimeException('The item photo could not be moved.');
         }
 

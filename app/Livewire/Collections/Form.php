@@ -140,7 +140,7 @@ class Form extends Component
 
         $collection->delete();
 
-        Storage::disk('public')->delete($imagePaths->all());
+        Storage::disk('s3')->delete($imagePaths->all());
 
         $this->redirectRoute('collections.index', navigate: true);
     }

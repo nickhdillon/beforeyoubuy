@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 test('an owner can add an item to a collection wishlist', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
 
@@ -36,7 +36,7 @@ test('an owner can add an item to a collection wishlist', function () {
         ->and($item->rating)->toBe(4.5)
         ->and($item->notes)->toBe('Black finish.');
 
-    Storage::disk('public')->assertExists($item->image_path);
+    Storage::disk('s3')->assertExists($item->image_path);
 });
 
 test('wishlist item fields are validated', function (string $property, mixed $value, string $rule) {
@@ -58,7 +58,7 @@ test('wishlist item fields are validated', function (string $property, mixed $va
 ]);
 
 test('a wishlist item photo is required', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
 
@@ -70,7 +70,7 @@ test('a wishlist item photo is required', function () {
 });
 
 test('an owner can keep the wishlist form open to create another item', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $tag = Tag::factory()->for($user)->create();

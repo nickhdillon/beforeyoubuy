@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 test('collection items can have multiple tags', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $tags = Tag::factory()->count(2)->for($user)->create();
@@ -35,7 +35,7 @@ test('collection items can have multiple tags', function () {
 });
 
 test('wishlist item tags can be updated', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $tags = Tag::factory()->count(2)->for($user)->create();
@@ -112,7 +112,7 @@ test('inline tag names must be unique for the collection owner', function () {
 });
 
 test('an item cannot use another users tag', function () {
-    Storage::fake('public');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $otherTag = Tag::factory()->for(User::factory())->create();
@@ -126,8 +126,8 @@ test('an item cannot use another users tag', function () {
 });
 
 test('tags are preserved when moving an item', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/item.jpg', 'image');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/item.jpg', 'image');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $tag = Tag::factory()->for($user)->create();

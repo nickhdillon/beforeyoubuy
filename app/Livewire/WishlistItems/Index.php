@@ -205,7 +205,7 @@ class Index extends Component
         $this->pendingItem->delete();
 
         if ($imagePath !== null) {
-            Storage::disk('public')->delete($imagePath);
+            Storage::disk('s3')->delete($imagePath);
         }
 
         Flux::modal('delete-wishlist-item-from-card')->close();

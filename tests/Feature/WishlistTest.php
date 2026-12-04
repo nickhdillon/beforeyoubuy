@@ -88,8 +88,8 @@ test('item events refresh the computed collection and wishlist items', function 
 });
 
 test('an owner can move a collection item to its private wishlist after confirmation', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/grinder.jpg', 'photo');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/grinder.jpg', 'photo');
 
     $owner = User::factory()->create();
     $collection = Collection::factory()->for($owner)->create();
@@ -127,13 +127,13 @@ test('an owner can move a collection item to its private wishlist after confirma
         ->and($wishlistItem->rating)->toBe($item->rating)
         ->and($wishlistItem->notes)->toBe($item->notes);
 
-    Storage::disk('public')->assertMissing($item->image_path);
-    Storage::disk('public')->assertExists($wishlistItem->image_path);
+    Storage::disk('s3')->assertMissing($item->image_path);
+    Storage::disk('s3')->assertExists($wishlistItem->image_path);
 });
 
 test('another user cannot move a public collection item to its wishlist', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/grinder.jpg', 'photo');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/grinder.jpg', 'photo');
 
     $collection = Collection::factory()->public()->create();
     $item = CollectionItem::factory()->for($collection)->create([
@@ -156,8 +156,8 @@ test('another user cannot move a public collection item to its wishlist', functi
 });
 
 test('an owner can delete a collection item from its card menu after confirmation', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/grinder.jpg', 'photo');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/grinder.jpg', 'photo');
 
     $owner = User::factory()->create();
     $collection = Collection::factory()->for($owner)->create();
@@ -179,12 +179,12 @@ test('an owner can delete a collection item from its card menu after confirmatio
         ->assertDontSee('Coffee grinder');
 
     $this->assertModelMissing($item);
-    Storage::disk('public')->assertMissing('collection-items/grinder.jpg');
+    Storage::disk('s3')->assertMissing('collection-items/grinder.jpg');
 });
 
 test('an owner can move a wishlist item to its collection after confirmation', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('wishlist-items/grinder.jpg', 'photo');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('wishlist-items/grinder.jpg', 'photo');
 
     $owner = User::factory()->create();
     $collection = Collection::factory()->for($owner)->create();
@@ -222,13 +222,13 @@ test('an owner can move a wishlist item to its collection after confirmation', f
         ->and($collectionItem->rating)->toBe($wishlistItem->rating)
         ->and($collectionItem->notes)->toBe($wishlistItem->notes);
 
-    Storage::disk('public')->assertMissing($wishlistItem->image_path);
-    Storage::disk('public')->assertExists($collectionItem->image_path);
+    Storage::disk('s3')->assertMissing($wishlistItem->image_path);
+    Storage::disk('s3')->assertExists($collectionItem->image_path);
 });
 
 test('an owner can delete a wishlist item from its card menu after confirmation', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('wishlist-items/grinder.jpg', 'photo');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('wishlist-items/grinder.jpg', 'photo');
 
     $owner = User::factory()->create();
     $collection = Collection::factory()->for($owner)->create();
@@ -250,7 +250,7 @@ test('an owner can delete a wishlist item from its card menu after confirmation'
         ->assertDontSee('Coffee grinder');
 
     $this->assertModelMissing($wishlistItem);
-    Storage::disk('public')->assertMissing('wishlist-items/grinder.jpg');
+    Storage::disk('s3')->assertMissing('wishlist-items/grinder.jpg');
 });
 
 test('another user cannot delete a wishlist item through the card action', function () {

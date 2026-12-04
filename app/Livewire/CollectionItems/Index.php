@@ -204,7 +204,7 @@ class Index extends Component
 
         $this->pendingItem->delete();
 
-        Storage::disk('public')->delete($imagePath);
+        Storage::disk('s3')->delete($imagePath);
 
         Flux::modal('delete-collection-item-from-card')->close();
 

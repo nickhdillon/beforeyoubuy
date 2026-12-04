@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 test('an owner can edit a wishlist item', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('wishlist-items/original.jpg', 'original');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('wishlist-items/original.jpg', 'original');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $item = WishlistItem::factory()->for($collection->wishlist)->create([
@@ -39,8 +39,8 @@ test('an owner can edit a wishlist item', function () {
 });
 
 test('an owner can replace a wishlist item photo', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('wishlist-items/original.jpg', 'original');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('wishlist-items/original.jpg', 'original');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $item = WishlistItem::factory()->for($collection->wishlist)->create([
@@ -58,13 +58,13 @@ test('an owner can replace a wishlist item photo', function () {
     $item->refresh();
 
     expect($item->image_path)->not->toBe('wishlist-items/original.jpg');
-    Storage::disk('public')->assertMissing('wishlist-items/original.jpg');
-    Storage::disk('public')->assertExists($item->image_path);
+    Storage::disk('s3')->assertMissing('wishlist-items/original.jpg');
+    Storage::disk('s3')->assertExists($item->image_path);
 });
 
 test('an owner can delete an item from its edit form', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('wishlist-items/original.jpg', 'original');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('wishlist-items/original.jpg', 'original');
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
     $item = WishlistItem::factory()->for($collection->wishlist)->create([
@@ -83,5 +83,5 @@ test('an owner can delete an item from its edit form', function () {
         ->assertDispatched('wishlist-item-deleted');
 
     $this->assertModelMissing($item);
-    Storage::disk('public')->assertMissing('wishlist-items/original.jpg');
+    Storage::disk('s3')->assertMissing('wishlist-items/original.jpg');
 });

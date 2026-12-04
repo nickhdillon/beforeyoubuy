@@ -79,10 +79,10 @@ test('another user cannot open the collection editor', function () {
 });
 
 test('an owner can delete a collection from its edit form', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/first.jpg', 'first');
-    Storage::disk('public')->put('collection-items/second.jpg', 'second');
-    Storage::disk('public')->put('wishlist-items/wanted.jpg', 'wanted');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/first.jpg', 'first');
+    Storage::disk('s3')->put('collection-items/second.jpg', 'second');
+    Storage::disk('s3')->put('wishlist-items/wanted.jpg', 'wanted');
 
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
@@ -110,7 +110,7 @@ test('an owner can delete a collection from its edit form', function () {
 
     $this->assertModelMissing($wishlistItem);
 
-    Storage::disk('public')->assertMissing([
+    Storage::disk('s3')->assertMissing([
         'collection-items/first.jpg',
         'collection-items/second.jpg',
         'wishlist-items/wanted.jpg',

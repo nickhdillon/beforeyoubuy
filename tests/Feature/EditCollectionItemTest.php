@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 test('an owner can edit item details without replacing the photo', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/original.jpg', 'original');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/original.jpg', 'original');
 
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
@@ -42,12 +42,12 @@ test('an owner can edit item details without replacing the photo', function () {
         ->and($item->rating)->toBe(4.5)
         ->and($item->image_path)->toBe('collection-items/original.jpg');
 
-    Storage::disk('public')->assertExists('collection-items/original.jpg');
+    Storage::disk('s3')->assertExists('collection-items/original.jpg');
 });
 
 test('an owner can replace an item photo', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/original.jpg', 'original');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/original.jpg', 'original');
 
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
@@ -66,13 +66,13 @@ test('an owner can replace an item photo', function () {
     $item->refresh();
 
     expect($item->image_path)->not->toBe('collection-items/original.jpg');
-    Storage::disk('public')->assertMissing('collection-items/original.jpg');
-    Storage::disk('public')->assertExists($item->image_path);
+    Storage::disk('s3')->assertMissing('collection-items/original.jpg');
+    Storage::disk('s3')->assertExists($item->image_path);
 });
 
 test('an item photo marked for removal must be replaced before saving', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/original.jpg', 'original');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/original.jpg', 'original');
 
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
@@ -89,7 +89,7 @@ test('an item photo marked for removal must be replaced before saving', function
         ->assertHasErrors(['image' => 'required']);
 
     expect($item->fresh()->image_path)->toBe('collection-items/original.jpg');
-    Storage::disk('public')->assertExists('collection-items/original.jpg');
+    Storage::disk('s3')->assertExists('collection-items/original.jpg');
 
     $form->set('image', UploadedFile::fake()->image('replacement.jpg'))
         ->call('save')
@@ -98,13 +98,13 @@ test('an item photo marked for removal must be replaced before saving', function
     $item->refresh();
 
     expect($item->image_path)->not->toBe('collection-items/original.jpg');
-    Storage::disk('public')->assertMissing('collection-items/original.jpg');
-    Storage::disk('public')->assertExists($item->image_path);
+    Storage::disk('s3')->assertMissing('collection-items/original.jpg');
+    Storage::disk('s3')->assertExists($item->image_path);
 });
 
 test('an owner can delete an item from its edit form', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('collection-items/original.jpg', 'original');
+    Storage::fake('s3');
+    Storage::disk('s3')->put('collection-items/original.jpg', 'original');
 
     $user = User::factory()->create();
     $collection = Collection::factory()->for($user)->create();
@@ -124,5 +124,5 @@ test('an owner can delete an item from its edit form', function () {
         ->assertDispatched('collection-item-deleted');
 
     $this->assertModelMissing($item);
-    Storage::disk('public')->assertMissing('collection-items/original.jpg');
+    Storage::disk('s3')->assertMissing('collection-items/original.jpg');
 });
