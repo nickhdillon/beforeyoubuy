@@ -39,6 +39,18 @@ test('tag names must be unique per user', function () {
         ->assertHasErrors(['name' => 'unique']);
 });
 
+test('different users can each create a tag with the same name', function () {
+    $users = User::factory()->count(3)->create();
+
+    $users->each(fn (User $user) => Livewire::actingAs($user)
+        ->test(Tags::class)
+        ->set('name', 'Favorite')
+        ->call('create')
+        ->assertHasNoErrors());
+
+    $users->each(fn (User $user) => expect($user->tags()->pluck('name')->all())->toBe(['Favorite']));
+});
+
 test('a user cannot modify another users tag', function () {
     $user = User::factory()->create();
     $otherTag = Tag::factory()->for(User::factory())->create();

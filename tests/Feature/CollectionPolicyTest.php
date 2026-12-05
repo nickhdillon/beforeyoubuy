@@ -122,6 +122,32 @@ test('collection routes are scoped to their owner', function () {
         ->assertNotFound();
 });
 
+test('each user opens their own collection when several users share a collection name', function () {
+    $owners = User::factory()->count(3)->create();
+
+    $collections = $owners->map(fn (User $owner, int $index): Collection => Collection::factory()
+        ->for($owner)
+        ->create([
+            'name' => 'Coffee Gear',
+            'description' => "Owner {$index} collection",
+        ]));
+
+    expect($collections->pluck('slug')->unique()->all())->toBe(['coffee-gear']);
+
+    $owners->each(function (User $owner, int $index): void {
+        $otherDescriptions = collect([0, 1, 2])
+            ->reject(fn (int $otherIndex): bool => $otherIndex === $index)
+            ->map(fn (int $otherIndex): string => "Owner {$otherIndex} collection")
+            ->all();
+
+        $this->actingAs($owner)
+            ->get(route('collections.show', 'coffee-gear'))
+            ->assertOk()
+            ->assertSee("Owner {$index} collection")
+            ->assertDontSee($otherDescriptions);
+    });
+});
+
 test('public collection binding uses the route owner during Livewire updates', function () {
     $owner = User::factory()->create(['name' => 'Collection Owner']);
     $viewer = User::factory()->create(['name' => 'Signed In Viewer']);
@@ -134,7 +160,7 @@ test('public collection binding uses the route owner during Livewire updates', f
     $this->actingAs($viewer);
 
     $route->bind($request);
-    app('router')->substituteBindings($route);
+    app('router')->substituteImplicitBindings($route);
 
     expect($route->parameter('user')->is($owner))->toBeTrue()
         ->and($route->parameter('collection')->is($collection))->toBeTrue();

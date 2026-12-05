@@ -24,6 +24,12 @@ class Show extends Component
 
     public function mount(): void
     {
+        if ($this->user === null) {
+            $this->collection = auth()->user()->collections()
+                ->where('slug', $this->collection->slug)
+                ->firstOrFail();
+        }
+
         Gate::authorize('view', $this->collection);
         $this->collection->load('user.tags');
 
